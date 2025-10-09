@@ -18,7 +18,7 @@ function Mover(pos,trail,v, radius) {
         ctx.beginPath();
         ctx.drawImage(image, this.pos[0]-5,this.pos[1]-5,10,10);
         ctx.fill();
-        image.style.transform = "rotate(90deg)"
+        image.style.transform = "rotate:{}"
     }
     this.trace = function() {
       
@@ -32,7 +32,8 @@ function Mover(pos,trail,v, radius) {
     }
 
     this.update = function() { 
-        if (pen == true || new_ == true) {
+        console.log(this.trail.length);
+        if (pen == true && new_ == true) {
           this.trail.push([...this.pos,ink])
         }
         this.draw();
@@ -44,35 +45,35 @@ function Mover(pos,trail,v, radius) {
       if (keys[0].slice(0,7) == 'forward') {
         this.forward();
       }
-      if (keys[0].slice(0,4) == 'back') {
+      else if (keys[0].slice(0,4) == 'back') {
         this.back();
       }
-      if (keys[0].slice(0,5) == 'right') {
+      else if (keys[0].slice(0,5) == 'right') {
         theta -= Number(keys[0].slice(5)*0.01745329)
-        gtx.rotate(-Number(keys[0].slice(5)*0.01745329))
         keys= ['',0.0]
       }
-      if (keys[0].slice(0,4) == 'left') {
+      else if (keys[0].slice(0,4) == 'left') {
         theta += Number(keys[0].slice(4)*0.01745329)
         keys= ['',0.0]
       }
-      if (keys[0].slice(0,5) == 'penup') {
+      else if (keys[0].slice(0,5) == 'penup') {
         pen = false
         keys= ['',0.0]
       }
-      if (keys[0].slice(0,7) == 'pendown') {
+      else if (keys[0].slice(0,7) == 'pendown') {
         pen = true
         keys= ['',0.0]
       }
-      if (keys[0].slice(0,6) == 'color-') {
+      else if (keys[0].slice(0,6) == 'color-') {
         console.log(typeof keys[0].slice(6))
         ink = keys[0].slice(6)
         keys= ['',0.0]
       }
 
-      if (keys[0].slice(0,6) == 'circle') {
+      else if (keys[0].slice(0,6) == 'circle') {
         this.circle();
       }
+      else{new_ = false;}
       }
 
     this.forward = function() {
@@ -83,7 +84,10 @@ function Mover(pos,trail,v, radius) {
         this.pos[1] += this.v*Math.sin(theta);
         keys[1] += step;
       }
-      if (keys[1] > 1) {keys= ['',0.0]}
+      if (keys[1] > 1) {
+        keys= ['',0.0];
+        new_ = false;
+      }
     }
 
     this.back = function() {
@@ -94,7 +98,10 @@ function Mover(pos,trail,v, radius) {
         this.pos[1] -= this.v*Math.sin(theta);
         keys[1] += step;
       }
-      if (keys[1] >= 1) {keys= ['',0.0]}
+      if (keys[1] >= 1) {
+        keys= ['',0.0];
+        new_ = false;
+      }
     }
 
     this.circle = function() {
@@ -107,7 +114,10 @@ function Mover(pos,trail,v, radius) {
         theta += this.v/number
         keys[1] += step;
       }
-      if (keys[1] >= 1) {keys= ['',0.0]}
+      if (keys[1] >= 1) {
+        keys= ['',0.0];
+        new_ = false;
+      }
     }
   }
   
@@ -136,8 +146,5 @@ function animate() {
     mover.process();
     ctx.clearRect(-canvas.width / 2,-canvas.height / 2,canvas.width,canvas.height);
     mover.update();
-    if (keys[1] == 0) {
-      new_ = false
-    }
 }
 animate();
